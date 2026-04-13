@@ -5,24 +5,41 @@ package algorithm
  * https://leetcode.cn/problems/minimum-size-subarray-sum/description/?envType=problem-list-v2&envId=kaKOoTTB
  */
 class MinSubArrayLengthExample {
-    fun minSubArrayLength(target: Int, nums: IntArray): Int {
-        // 前缀和+二分查找
-        // 1.计算初始化全局前缀和数组
-        // 2.外层循环确定二分查找左边界，内层循环动态修正target，二分查找
-        // 3.如果二分查找找到目标元素，更新最小长度继续执行一次外层循环，否则直接进入下一次外层循环
-
-        val sums = IntArray(nums.size)
-        for(i in 1 until nums.size) {
-            sums[i] += nums[i-1]
-        }
-        var minArrayLength = Int.MIN_VALUE
-        for(i in sums.indices) {
-            val resolveTarget = sums[i]-sums[i-1]+target
-            val index = nums.binarySearch(resolveTarget,i,sums.size)
-            if(index >= 0) {
-                minArrayLength = Math.min(minArrayLength,index-i)
+    fun minSubArrayLen(target: Int, nums: IntArray): Int {
+        var minLen = Int.MAX_VALUE
+        var sum = 0
+        var left = 0
+        for (right in 0 until nums.size) {
+            sum += nums[right]
+            while (sum >= target) {
+                minLen = minOf(minLen, right - left + 1)
+                sum -= nums[left]
+                left++
             }
         }
-        return if (minArrayLength == Int.MIN_VALUE) 0 else minArrayLength
+
+        return if (minLen == Int.MAX_VALUE) 0 else minLen
+    }
+
+    fun minSubArrayLen2(target: Int, nums: IntArray): Int {
+        var minLen = Int.MAX_VALUE
+        var sum = 0
+        val sumArray = IntArray(nums.size + 1)
+        for (i in 0 until nums.size) {
+            sum += nums[i]
+            sumArray[i + 1] = sum
+        }
+        for (left in 0 until sumArray.size - 1) {
+            val resolveTarget = sumArray[left] + target
+            var right = sumArray.binarySearch(resolveTarget, left + 1, sumArray.size)
+            if (right < 0) {
+                right = -(right + 1)
+            }
+            if (right < sumArray.size) {
+                minLen = minOf(minLen, right - left)
+            }
+        }
+        return if (minLen == Int.MAX_VALUE) 0 else minLen
     }
 }
+
