@@ -1,0 +1,8 @@
+package algorithm
+
+/**
+ *
+ */
+class MergeRangeExample {
+
+}
